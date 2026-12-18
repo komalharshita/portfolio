@@ -12,7 +12,6 @@
   margin: -8rem auto 0;
   padding: 1.5rem clamp(1.25rem, 6vw, 5.5rem) 3.5rem;
   color: var(--blog-paper);
-  background: var(--blog-bg);
 }
 
 body:has(.blog-shell) > footer,
