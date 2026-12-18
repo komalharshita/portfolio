@@ -34,7 +34,7 @@ export default function Navbar() {
           <div className="flex items-center gap-6">
             <Link href="/#about" className="text-sm font-medium hover:text-[var(--accent-primary)] transition-colors hidden md:block">About</Link>
             <Link href="/projects" className="text-sm font-medium hover:text-[var(--accent-primary)] transition-colors hidden md:block">Projects</Link>
-            <Link href="/blog" className="text-sm font-medium hover:text-[var(--accent-primary)] transition-colors hidden md:block">Blog</Link>
+            <Link href="/blog" aria-label="Visit @databykomal blog" className="text-sm font-medium text-[var(--accent-secondary)] hover:text-[var(--accent-primary)] transition-colors">@databykomal</Link>
             <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="glass-button secondary hidden sm:block !py-2 !px-4 !text-sm">
               View Resume
             </a>
