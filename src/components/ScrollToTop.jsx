@@ -1,8 +1,12 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 
 export default function ScrollToTop() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/blog")) return null;
+
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,

@@ -7,6 +7,7 @@ status: draft
 readingTime: "7 min read"
 order: 5
 artwork: retail
+image: /dashboard-1.png
 tags:
   - retail
   - sales analytics

@@ -8,6 +8,7 @@ readingTime: "7 min read"
 featured: true
 order: 1
 artwork: city
+image: /project-sustainability.png
 tags:
   - sustainability
   - exploratory analysis

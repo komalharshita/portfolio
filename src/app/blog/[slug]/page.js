@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Clock3 } from "lucide-react";
@@ -32,7 +33,7 @@ export default async function ArticlePage({ params }) {
   const { category, description, readingTime, date, sections = [], status = "draft" } = entry.data;
 
   return (
-    <main className="blog-shell blog-article-shell">
+    <div className="blog-shell blog-article-shell">
       <div className="blog-topline">
         <Link href="/blog" className="blog-brand"><span>@</span>databykomal</Link>
         <Link href="/blog" className="blog-back-link"><ArrowLeft size={16} /> All articles</Link>
@@ -54,7 +55,14 @@ export default async function ArticlePage({ params }) {
           </div>
         </header>
 
-        <div className="article-cover"><ArticleVisualizations artwork={entry.data.artwork} mode="cover" /></div>
+        <div className="article-cover">
+          {entry.data.image ? (
+            <Image src={entry.data.image} alt={`${entry.title}, illustrative sample artwork`} fill priority sizes="(max-width: 760px) 100vw, 70vw" />
+          ) : (
+            <ArticleVisualizations artwork={entry.data.artwork} mode="cover" />
+          )}
+          {entry.data.image && <span className="cover-caption">Illustrative sample artwork</span>}
+        </div>
         <p className="illustrative-note">This is a sample draft. Any example datasets, charts, and observations are illustrative and are not real-world findings.</p>
 
         <div className="article-layout">
@@ -74,7 +82,7 @@ export default async function ArticlePage({ params }) {
       <section className="author-strip" aria-labelledby="author-name">
         <div className="author-mark">K</div>
         <div>
-          <span className="eyebrow">A note from the author</span>
+          <span className="blog-kicker">A note from the author</span>
           <h2 id="author-name">Komal Harshita</h2>
           <p>Computer Science Engineering student and aspiring Data Analyst. I explore datasets, find patterns, and communicate insights through data storytelling.</p>
         </div>
@@ -96,6 +104,6 @@ export default async function ArticlePage({ params }) {
       </section>
 
       <footer className="blog-footer"><Link href="/blog">@databykomal</Link><span>Made with curiosity and a little love for data.</span><Link href="/">Portfolio home</Link></footer>
-    </main>
+    </div>
   );
 }

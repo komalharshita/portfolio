@@ -7,6 +7,7 @@ status: draft
 readingTime: "6 min read"
 order: 2
 artwork: segments
+image: /dashboard-2.png
 tags:
   - segmentation
   - customer analytics

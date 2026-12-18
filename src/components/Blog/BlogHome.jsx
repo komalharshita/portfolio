@@ -1,65 +1,107 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, Search } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 
-const categories = ["All Articles", "Data Case Studies", "Business Analytics", "Data Visualization", "SQL & Python", "Learning & Career"];
-const bars = [34, 52, 42, 76, 60, 88, 48, 70, 96, 59, 80];
+const categories = ["All articles", "Data Case Studies", "Business Analytics", "Data Visualization", "SQL & Python", "Learning & Career"];
 
-function Artwork({ kind = "city" }) {
-  const labels = {
-    city: ["GREEN", "TRANSIT", "AIR", "ACCESS"],
-    segments: ["STEADY", "OCCASIONAL", "NEW", "RETURN"],
-    story: ["COMPARE", "FOLLOW", "DISTRIBUTE", "EXPLAIN"],
-    toolkit: ["QUERY", "CLEAN", "CHECK", "SHARE"],
-    retail: ["MONTHLY", "PRODUCT", "REGION", "MARGIN"],
-    journey: ["ASK", "EXPLORE", "BUILD", "REFLECT"],
-  };
+const artworkByKind = {
+  city: {
+    title: "Urban indicators",
+    rows: [["Green space", 78], ["Transit", 61], ["Air quality", 46]],
+  },
+  segments: {
+    title: "Customer profiles",
+    rows: [["Repeat", 74], ["Occasional", 51], ["New", 34]],
+  },
+  story: {
+    title: "A chart is a choice",
+    steps: ["Question", "Pattern", "Meaning"],
+  },
+  toolkit: {
+    title: "A small query",
+    code: ["SELECT order_month,", "       SUM(revenue)", "FROM sample_orders", "GROUP BY 1;"],
+  },
+  retail: {
+    title: "Retail pulse",
+    rows: [["Product mix", 69], ["Monthly trend", 56], ["Region", 42]],
+  },
+  journey: {
+    title: "Learning in practice",
+    steps: ["Explore", "Build", "Reflect"],
+  },
+};
+
+function ArticleArtwork({ kind }) {
+  const artwork = artworkByKind[kind] || artworkByKind.city;
+
   return (
-    <div className="artwork-chart" aria-label={`Illustrative data artwork for ${kind}`}>
-      <div className="artwork-head"><span>FIELD NOTES / {kind.toUpperCase()}</span><span>ILLUSTRATIVE</span></div>
-      <div className="artwork-bars" aria-hidden="true">
-        {bars.map((height, index) => <i key={`${kind}-${index}`} style={{ "--bar-height": `${Math.min(100, height + ((index + kind.length) % 4) * 4)}%` }} />)}
-      </div>
-      <div className="artwork-footer"><span>{labels[kind]?.[0]}</span><span>{labels[kind]?.[1]}</span><span>{labels[kind]?.[2]}</span><span>{labels[kind]?.[3]}</span></div>
+    <div className={`note-art note-art-${kind}`} role="img" aria-label={`${artwork.title}, illustrative sample artwork`}>
+      <div className="note-art-heading">{artwork.title}</div>
+      {artwork.code ? (
+        <pre className="note-art-code">{artwork.code.map((line) => <span key={line}>{line}</span>)}</pre>
+      ) : artwork.steps ? (
+        <div className="note-art-sequence">{artwork.steps.map((step) => <span key={step}>{step}</span>)}</div>
+      ) : (
+        <div className="note-art-rows">
+          {artwork.rows.map(([label, width]) => (
+            <div className="note-art-row" key={label}>
+              <span>{label}</span>
+              <span className="note-art-track"><i style={{ width: `${width}%` }} /></span>
+            </div>
+          ))}
+        </div>
+      )}
+      <span className="note-art-caption">Illustrative sample</span>
     </div>
   );
 }
 
 function ArticleCard({ article }) {
   return (
-    <Link href={`/blog/${article.slug}`} className="article-card">
-      <div className="card-art"><Artwork kind={article.artwork} /></div>
-      <div className="card-copy">
-        <div className="card-badges"><span className="article-category">{article.category}</span><span className="sample-badge">Sample draft</span></div>
-        <h3>{article.title}</h3>
-        <p>{article.excerpt}</p>
-        <div className="card-footer"><span>{article.date || "No publication date"} · {article.readingTime}</span><span className="card-read">Read more <ArrowUpRight size={14} /></span></div>
-      </div>
-    </Link>
+    <article className="article-card">
+      <Link href={`/blog/${article.slug}`} className="article-card-link">
+        <div className="card-art">
+          {article.image ? (
+            <Image src={article.image} alt={`${article.title} sample artwork`} fill sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 36vw" />
+          ) : (
+            <ArticleArtwork kind={article.artwork} />
+          )}
+        </div>
+        <div className="card-copy">
+          <div className="card-meta-line"><span>{article.category}</span><span>Sample draft</span></div>
+          <h3>{article.title}</h3>
+          <p>{article.excerpt}</p>
+          <div className="card-footer">
+            <span>{article.date || article.readingTime}</span>
+            <span className="card-read">Read article <ArrowUpRight size={15} /></span>
+          </div>
+        </div>
+      </Link>
+    </article>
   );
 }
 
 export default function BlogHome({ articles, author }) {
-  const [activeCategory, setActiveCategory] = useState("All Articles");
+  const [activeCategory, setActiveCategory] = useState("All articles");
   const [query, setQuery] = useState("");
   const featured = articles.find((article) => article.featured) || articles[0];
   const visibleArticles = useMemo(() => articles.filter((article) => {
-    const matchesCategory = activeCategory === "All Articles" || article.category === activeCategory;
+    const matchesCategory = activeCategory === "All articles" || article.category === activeCategory;
     const term = query.trim().toLowerCase();
     const matchesSearch = !term || [article.title, article.excerpt, article.description, article.category, ...(article.tags || [])].join(" ").toLowerCase().includes(term);
     return matchesCategory && matchesSearch;
   }), [articles, activeCategory, query]);
-  const cardArticles = visibleArticles.filter((article) => article.slug !== featured?.slug || activeCategory !== "All Articles" || query.trim());
+  const cardArticles = visibleArticles.filter((article) => article.slug !== featured?.slug || activeCategory !== "All articles" || query.trim());
 
   return (
     <div className="blog-shell">
       <header className="blog-masthead">
         <Link href="/blog" className="blog-brand"><span>@</span>databykomal</Link>
         <nav className="blog-masthead-right" aria-label="Blog navigation">
-          <Link href="/blog">Home</Link>
+          <Link href="/blog" aria-current="page">Home</Link>
           <a href="#articles">Articles</a>
           <a href="#about-author">About</a>
           <Link href="/" className="blog-portfolio-link">Portfolio <ArrowUpRight size={14} /></Link>
@@ -67,59 +109,96 @@ export default function BlogHome({ articles, author }) {
       </header>
 
       <section className="blog-hero" aria-labelledby="blog-title">
-        <div className="blog-hero-copy">
-          <span className="blog-kicker">An independent data journal</span>
+        <div className="blog-hero-heading">
+          <p className="blog-kicker">A data journal by Komal Harshita</p>
           <h1 id="blog-title">@databykomal</h1>
           <p className="blog-tagline">Finding stories hidden in data.</p>
-          <p className="blog-intro">Welcome to my little corner of the internet, where I explore datasets, uncover patterns, experiment with visualizations, and turn numbers into meaningful stories.</p>
-          <div className="blog-hero-actions"><a className="blog-cta" href="#articles">Explore the journal <ArrowDown size={15} /></a><Link href="/" className="quiet-link">Meet me on my portfolio <ArrowRight size={14} /></Link></div>
         </div>
-        <div className="hero-art" aria-label="Decorative illustrative bar chart">
-          <div className="hero-grid-card">
-            <div className="hero-grid-head"><span>EXPLORATION_001</span><strong>signal / noise</strong></div>
-            <div className="hero-chart" aria-hidden="true">{bars.slice(0, 8).map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div>
-            <div className="hero-chart-labels"><span>OBSERVE</span><span>QUESTION</span><span>DISCOVER</span></div>
-          </div>
+        <div className="blog-hero-note">
+          <p>Welcome to my corner of the internet: a place to explore datasets, notice patterns, and make sense of what the numbers are saying.</p>
+          <a href="#articles" className="text-link">Browse the journal <ArrowRight size={15} /></a>
         </div>
       </section>
 
-      {featured && <section className="featured-block" aria-labelledby="featured-title">
-        <div className="section-kicker"><span className="eyebrow">The opening story · Sample draft</span></div>
-        <article className="featured-card">
-          <div className="featured-copy">
-            <span className="article-category">{featured.category}</span>
-            <h2 id="featured-title">{featured.title}</h2>
-            <p>{featured.excerpt}</p>
-            <div className="featured-meta"><span>{featured.date || "Sample article · no publication date"}</span><span className="meta-dot" /><span className="meta-reading"><Clock3 size={14} /> {featured.readingTime}</span></div>
-            <Link href={`/blog/${featured.slug}`} className="featured-link">Read the story <ArrowRight size={15} /></Link>
+      {featured && (
+        <section className="featured-block" aria-labelledby="featured-title">
+          <div className="section-heading-row featured-heading">
+            <h2>On the desk</h2>
+            <span>Featured sample</span>
           </div>
-          <div className="featured-art"><Artwork kind={featured.artwork} /></div>
-        </article>
-      </section>}
+          <article className="featured-card">
+            <div className="featured-copy">
+              <div className="feature-meta"><span>{featured.category}</span><span>Sample draft</span></div>
+              <h3 id="featured-title">{featured.title}</h3>
+              <p>{featured.excerpt}</p>
+              <div className="featured-footer">
+                <span>{featured.date || "Unpublished sample"}</span>
+                <span>{featured.readingTime}</span>
+                <Link href={`/blog/${featured.slug}`} className="featured-link">Read the case study <ArrowRight size={15} /></Link>
+              </div>
+            </div>
+            <Link href={`/blog/${featured.slug}`} className="featured-art" aria-label={`Read ${featured.title}`}>
+              <Image
+                src={featured.image || "/project-sustainability.png"}
+                alt={`${featured.title}, illustrative sample dashboard`}
+                fill
+                priority
+                sizes="(max-width: 760px) 100vw, 48vw"
+              />
+              <span className="cover-caption">Illustrative dashboard · fictional sample</span>
+            </Link>
+          </article>
+        </section>
+      )}
 
       <section className="blog-section" id="articles" aria-labelledby="articles-title">
-        <div className="section-heading-row">
-          <div><div className="browse-kicker"><span className="eyebrow">Browse the notebook</span><motion.span className="draft-count" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45 }}>{String(articles.length).padStart(2, "0")} sample drafts</motion.span></div><h2 id="articles-title">Stories, studies & experiments</h2></div>
-          <label className="search-box"><Search size={16} aria-hidden="true" /><span className="sr-only">Search articles</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search the journal" /></label>
+        <div className="section-heading-row articles-heading">
+          <div>
+            <h2 id="articles-title">The notebook</h2>
+            <p>Case studies, visual notes, and things I&apos;m learning.</p>
+          </div>
+          <label className="search-box">
+            <Search size={16} aria-hidden="true" />
+            <span className="sr-only">Search articles</span>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search articles" />
+          </label>
         </div>
         <div className="category-rail" aria-label="Filter articles by category">
-          {categories.map((category) => <button key={category} className="category-chip" type="button" aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>)}
+          {categories.map((category) => (
+            <button key={category} className="category-chip" type="button" aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>
+              {category}
+            </button>
+          ))}
         </div>
-        {cardArticles.length ? <div className="article-grid">{cardArticles.map((article) => <motion.div key={article.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}><ArticleCard article={article} /></motion.div>)}</div> : <p className="empty-results" role="status">No articles match that search. Try another topic or category.</p>}
+        {cardArticles.length ? (
+          <div className="article-grid">{cardArticles.map((article) => <ArticleCard article={article} key={article.slug} />)}</div>
+        ) : (
+          <p className="empty-results" role="status">No articles match that search. Try another topic or category.</p>
+        )}
       </section>
 
       <section className="author-panel" id="about-author" aria-labelledby="author-panel-title">
-        <div className="author-mark" aria-hidden="true">K</div>
-        <div><span className="eyebrow">Behind the notebook</span><h2 id="author-panel-title">Komal Harshita</h2><p>Computer Science Engineering student and aspiring Data Analyst. I enjoy exploring datasets, finding patterns, building dashboards, and communicating insights through data storytelling. This blog is where I document my experiments, projects, and everything I learn along the way.</p></div>
-        <div className="author-links"><a href={author.links.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a><a href={author.links.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a></div>
+        <div className="author-copy">
+          <p className="blog-kicker">About the author</p>
+          <h2 id="author-panel-title">Komal Harshita</h2>
+          <p>Computer Science Engineering student and aspiring Data Analyst. I enjoy exploring datasets, finding patterns, building dashboards, and communicating insights through data storytelling. This is where I document my experiments, projects, and what I learn along the way.</p>
+        </div>
+        <div className="author-links">
+          <a href={author.links.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a>
+          <a href={author.links.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a>
+        </div>
       </section>
 
       <section className="newsletter-panel" aria-labelledby="newsletter-title">
-        <div><span className="eyebrow">Letters from the data desk</span><h2 id="newsletter-title">A little more signal in your inbox.</h2><p>Newsletter sign-ups are not open yet. Check back when the journal is ready to send.</p></div>
+        <div><p className="blog-kicker">Occasional notes</p><h2 id="newsletter-title">A little more signal in your inbox.</h2><p>Newsletter sign-ups aren&apos;t open yet.</p></div>
         <span className="newsletter-coming">Coming soon</span>
       </section>
 
-      <footer className="blog-footer"><Link href="/blog">@databykomal</Link><span>Made with curiosity and a little love for data.</span><a href={author.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={author.links.github} target="_blank" rel="noreferrer">GitHub</a><Link href="/">Portfolio home</Link></footer>
+      <footer className="blog-footer">
+        <Link href="/blog">@databykomal</Link>
+        <span>Made with curiosity and a little love for data.</span>
+        <div><a href={author.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={author.links.github} target="_blank" rel="noreferrer">GitHub</a><Link href="/">Portfolio</Link></div>
+      </footer>
     </div>
   );
 }
